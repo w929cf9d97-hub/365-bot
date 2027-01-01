@@ -10,11 +10,12 @@ import {
   GatewayIntentBits,
   ModalBuilder,
   PermissionFlagsBits,
+  Routes,
   StringSelectMenuBuilder,
   TextInputBuilder,
   TextInputStyle,
 } from 'discord.js';
-import { reportTypes } from './commands.js';
+import { commands, reportTypes } from './commands.js';
 
 const IDS = {
   ticketCategory: '1588334318537670779',
@@ -670,8 +671,29 @@ client.on(Events.GuildMemberAdd, async (member) => {
   }
 });
 
-client.once(Events.ClientReady, (readyClient) => {
+client.once(Events.ClientReady, async (readyClient) => {
   console.log(`Ready as ${readyClient.user.tag}.`);
+  const guildIds = process.env.GUILD_ID
+    ? [process.env.GUILD_ID]
+    : [...readyClient.guilds.cache.keys()];
+  const targets = guildIds.length
+    ? guildIds.map((guildId) => ({
+      route: Routes.applicationGuildCommands(readyClient.application.id, guildId),
+      label: `guild ${guildId}`,
+    }))
+    : [{
+      route: Routes.applicationCommands(readyClient.application.id),
+      label: 'globally',
+    }];
+
+  try {
+    for (const { route, label } of targets) {
+      await readyClient.rest.put(route, { body: commands });
+      console.log(`Registered ${commands.length} slash commands ${label}.`);
+    }
+  } catch (error) {
+    console.error('Failed to register slash commands. Check the bot token and application command permissions:', error);
+  }
 });
 
 if (!process.env.DISCORD_TOKEN) {

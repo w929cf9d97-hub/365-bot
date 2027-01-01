@@ -6,14 +6,15 @@ A Discord.js v14 bot with roleplay slash commands, private support tickets, staf
 
 1. Create a Discord application and bot, then invite it with the `bot` and `applications.commands` scopes. Grant the permissions the bot needs to create/manage channels, manage roles, ban members, send messages, embed links, and add reactions.
 2. Enable the **Server Members Intent** and **Message Content Intent** under the application's Bot settings. These are needed for welcome messages and the `Uzar` / `.ban` / `.warn` message handlers.
-3. Copy `.env.example` to `.env` and set `DISCORD_TOKEN` and `CLIENT_ID`. Set `GUILD_ID` while developing to deploy commands to one server immediately; omit it to deploy globally.
-4. Install dependencies and register the slash commands:
+3. Set `DISCORD_TOKEN` in the hosting environment. Optionally set `GUILD_ID` to your server ID for immediate command registration there. On startup, the bot automatically registers commands to `GUILD_ID`, or to every server it has joined when `GUILD_ID` is omitted. If it is not in any servers, it registers commands globally, which can take up to an hour to appear.
+4. Install dependencies and start the bot:
 
    ```sh
    npm install
-   npm run deploy-commands
    npm start
    ```
+
+For manual command registration, also set `CLIENT_ID` and run `npm run deploy-commands`.
 
 ## Features
 
